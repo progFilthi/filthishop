@@ -3,7 +3,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  imageUrl?: string;
+  picture?: string;
   role: "CUSTOMER" | "ADMIN";
   createdAt: string;
   updatedAt: string;
@@ -81,6 +81,6 @@ export interface ApiResponse<T> {
 export interface ProfileResponse {
   name: string;
   email: string;
-  imageUrl: string | null;
+  picture: string | null;
   role: string;
 }

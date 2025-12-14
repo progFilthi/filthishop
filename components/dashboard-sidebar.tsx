@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { Home, ShoppingBag, User, LogOut } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { useAuth } from "@/contexts/auth-context"
+
 import { cn } from "@/lib/utils"
 
 interface DashboardSidebarProps {
@@ -14,7 +14,15 @@ interface DashboardSidebarProps {
 
 export function DashboardSidebar({ className }: DashboardSidebarProps) {
   const pathname = usePathname()
-  const { logout } = useAuth()
+  const handleLogout = async () => {
+    try {
+       await fetch("http://localhost:8080/api/v1/auth/logout", { method: "POST" });
+       window.location.href = "/login";
+    } catch (e) {
+       console.error("Logout failed", e);
+       window.location.href = "/login";
+    }
+  }
 
   const links = [
     {
@@ -66,7 +74,7 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
              <Button 
                variant="ghost" 
                className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
-               onClick={logout}
+               onClick={handleLogout}
              >
                <LogOut className="mr-2 h-4 w-4" />
                Log out

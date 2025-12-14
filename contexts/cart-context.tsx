@@ -21,27 +21,32 @@ const TAX_RATE = 0.08 // 8% tax
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
-  const [isHydrated, setIsHydrated] = useState(false)
+  const isInitialized = React.useRef(false)
 
   // Load cart from localStorage on mount
   useEffect(() => {
     const savedCart = localStorage.getItem("cart")
     if (savedCart) {
       try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setItems(JSON.parse(savedCart))
       } catch (e) {
         console.error("Failed to parse cart from localStorage", e)
       }
     }
-    setIsHydrated(true)
+    isInitialized.current = true
   }, [])
 
   // Save cart to localStorage when it changes
   useEffect(() => {
-    if (isHydrated) {
-      localStorage.setItem("cart", JSON.stringify(items))
+    if (isInitialized.current) {
+      try {
+        localStorage.setItem("cart", JSON.stringify(items))
+      } catch (e) {
+        console.error("Failed to save cart to localStorage", e)
+      }
     }
-  }, [items, isHydrated])
+  }, [items])
 
   const addItem = (product: Product, quantity: number = 1) => {
     setItems((prev) => {

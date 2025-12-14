@@ -1,6 +1,6 @@
 "use client"
 
-import { useAuth } from "@/contexts/auth-context"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,9 +13,55 @@ import {
 } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { motion } from "motion/react"
+import { useEffect, useState } from "react"
+
+
+import type { User } from "@/types"
 
 export default function ProfilePage() {
-  const { user } = useAuth()
+
+  const apiBaseUrl = "http://localhost:8080"
+  const [user, setUser] = useState<User | null>(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: ""
+  });
+
+  useEffect(()=>{
+    const fetchUser = async () => {
+        try {
+          const response = await fetch(`${apiBaseUrl}/api/v1/users/user-profile`, {
+            method: "GET",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          if (!response.ok) {
+            if (response.status === 401) {
+              return null;
+            }
+            throw new Error("Failed to fetch user profile");
+          }
+          const data = await response.json();
+          setUser(data);
+          setFormData({
+            name: data.name || "",
+            email: data.email || ""
+          });
+        } catch (error) {
+          console.error("Error fetching user profile:", error);
+        }
+    }
+
+    fetchUser();
+  }, [])
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setFormData(prev => ({ ...prev, [id]: value }));
+  };
 
   return (
     <div className="space-y-6">
@@ -45,7 +91,7 @@ export default function ProfilePage() {
              <CardContent className="space-y-6">
                <div className="flex items-center gap-4">
                  <Avatar className="h-20 w-20">
-                   <AvatarImage src={user?.imageUrl} alt={user?.name} />
+                   <AvatarImage src={user?.picture} alt={user?.name} />
                    <AvatarFallback className="text-lg">
                      {user?.name?.charAt(0).toUpperCase()}
                    </AvatarFallback>
@@ -56,13 +102,21 @@ export default function ProfilePage() {
                </div>
 
                <div className="space-y-4">
-                 <div className="space-y-2">
-                   <Label htmlFor="name">Full Name</Label>
-                   <Input id="name" defaultValue={user?.name} />
-                 </div>
-                 <div className="space-y-2">
-                   <Label htmlFor="email">Email</Label>
-                   <Input id="email" defaultValue={user?.email} disabled />
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input 
+                      id="name" 
+                      value={formData.name} 
+                      onChange={handleInputChange}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input 
+                      id="email" 
+                      value={formData.email} 
+                      disabled 
+                    />
                    <p className="text-xs text-muted-foreground">
                      Email cannot be changed as it is linked to your Google account.
                    </p>

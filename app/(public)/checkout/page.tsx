@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
-import { Check, CreditCard, Truck, ArrowLeft, ArrowRight } from "lucide-react"
+import { Check, CreditCard, ArrowLeft, ArrowRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,21 +17,42 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
 import { useCart } from "@/contexts/cart-context"
-import { useAuth } from "@/contexts/auth-context"
 import { createOrder } from "@/lib/api/orders"
 
 export default function CheckoutPage() {
   const { items, getSubtotal, getTax, getTotal, clearCart } = useCart()
-  const { user } = useAuth()
+  
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/v1/users/user-profile", {
+           credentials: "include"
+        })
+        if (response.ok) {
+           const data = await response.json()
+           // Prefill form if empty
+           setFormData(prev => ({
+             ...prev,
+             fullName: prev.fullName || data.name || "",
+             email: prev.email || data.email || ""
+           }))
+        }
+      } catch (e) {
+        console.error("Failed to fetch user", e)
+      }
+    }
+    fetchUser()
+  }, [])
+
   const [step, setStep] = useState<"shipping" | "payment" | "review" | "success">("shipping")
   const [isProcessing, setIsProcessing] = useState(false)
   const [orderId, setOrderId] = useState<string | null>(null)
 
   const [formData, setFormData] = useState({
-    fullName: user?.name || "",
-    email: user?.email || "",
+    fullName: "",
+    email: "",
     address: "",
     city: "",
     state: "",

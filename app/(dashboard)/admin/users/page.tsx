@@ -96,7 +96,7 @@ export default function AdminUsersPage() {
                     <TableRow key={user.id}>
                       <TableCell>
                         <Avatar className="h-9 w-9">
-                          <AvatarImage src={user.imageUrl} alt={user.name} />
+                          <AvatarImage src={user.picture} alt={user.name} />
                           <AvatarFallback>
                             {user.name.charAt(0).toUpperCase()}
                           </AvatarFallback>

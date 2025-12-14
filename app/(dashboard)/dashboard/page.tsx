@@ -17,12 +17,29 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { useAuth } from "@/contexts/auth-context"
+import type { User } from "@/types"
 import { getUserOrders } from "@/lib/api/orders"
 import { Order } from "@/types"
 
 export default function DashboardPage() {
-  const { user } = useAuth()
+  const [user, setUser] = useState<User | null>(null)
+  
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/v1/users/user-profile", {
+           credentials: "include"
+        })
+        if (response.ok) {
+           const data = await response.json()
+           setUser(data)
+        }
+      } catch (e) {
+        console.error("Failed to fetch user", e)
+      }
+    }
+    fetchUser()
+  }, [])
   const [orders, setOrders] = useState<Order[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
@@ -66,7 +83,7 @@ export default function DashboardPage() {
       >
         <h1 className="text-3xl font-bold">Welcome back, {user?.name?.split(" ")[0]}</h1>
         <p className="text-muted-foreground mt-2">
-          Here's what's happening with your account.
+          Here&apos;s what&apos;s happening with your account.
         </p>
       </motion.div>
 
@@ -128,7 +145,7 @@ export default function DashboardPage() {
               </div>
             ) : orders.length === 0 ? (
               <p className="text-muted-foreground text-center py-8">
-                You haven't placed any orders yet.
+                You haven&apos;t placed any orders yet.
               </p>
             ) : (
               <Table>

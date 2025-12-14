@@ -2,11 +2,11 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Package, ShoppingCart, Users, Settings, LogOut } from "lucide-react"
+import { LayoutDashboard, Package, ShoppingCart, Users, LogOut } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { useAuth } from "@/contexts/auth-context"
+
 import { cn } from "@/lib/utils"
 
 interface AdminSidebarProps {
@@ -15,7 +15,15 @@ interface AdminSidebarProps {
 
 export function AdminSidebar({ className }: AdminSidebarProps) {
   const pathname = usePathname()
-  const { logout } = useAuth()
+  const handleLogout = async () => {
+    try {
+       await fetch("http://localhost:8080/api/v1/auth/logout", { method: "POST" });
+       window.location.href = "/login";
+    } catch (e) {
+       console.error("Logout failed", e);
+       window.location.href = "/login";
+    }
+  }
 
   const links = [
     {
@@ -72,7 +80,7 @@ export function AdminSidebar({ className }: AdminSidebarProps) {
              <Button 
                variant="ghost" 
                className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
-               onClick={logout}
+               onClick={handleLogout}
              >
                <LogOut className="mr-2 h-4 w-4" />
                Exit Admin
